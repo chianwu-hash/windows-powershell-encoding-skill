@@ -37,7 +37,7 @@ function Test-FileWriteEncoding {
 
     $text = -join ([char]0x4E2D, [char]0x6587, [char]0x6E2C, [char]0x8A66)
 
-    $defaultPath = Join-Path $tempRoot "set-content-default.txt"
+    $defaultPath = Join-Path $tempRoot ($text + "-default.txt")
     $utf8Path = Join-Path $tempRoot "set-content-utf8.txt"
     $redirectPath = Join-Path $tempRoot "redirect.txt"
     $dotnetPath = Join-Path $tempRoot "dotnet-utf8-nobom.txt"
@@ -47,7 +47,18 @@ function Test-FileWriteEncoding {
     $text > $redirectPath
     [System.IO.File]::WriteAllText($dotnetPath, $text, [System.Text.UTF8Encoding]::new($false))
 
+    $strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
+    $roundTrip = $true
+    foreach ($path in $defaultPath, $utf8Path, $redirectPath, $dotnetPath) {
+        try {
+            $value = $strictUtf8.GetString([System.IO.File]::ReadAllBytes($path))
+            if ($value.TrimEnd([char[]]"`r`n") -cne $text) { $roundTrip = $false }
+        } catch [System.Text.DecoderFallbackException] {
+            $roundTrip = $false
+        }
+    }
     return [ordered]@{
+        utf8RoundTripPassed = $roundTrip
         tempRoot = $tempRoot
         setContentDefaultHex = Get-HexPrefix -Path $defaultPath
         setContentUtf8Hex = Get-HexPrefix -Path $utf8Path
@@ -57,17 +68,17 @@ function Test-FileWriteEncoding {
 }
 
 function Get-PowerShellInstallKind {
-    $commandPath = ""
-    try {
-        $commandPath = (Get-Command pwsh -ErrorAction Stop).Source
-    } catch {
-        $commandPath = ""
+    # Classify the running host. The next pwsh found via PATH can be unrelated.
+    if ($PSHOME -match '[\\/]OpenAI\.CodexPrimaryRuntime[^\\/]*[\\/]') {
+        return "codex-bundled"
     }
-
-    if ($PSHOME -like "*\WindowsApps\*" -or $commandPath -like "*\WindowsApps\*") {
+    if ($PSHOME -like "*\WindowsApps\*") {
         return "msix-or-store"
     }
 
+    if (-not $IsWindows -or $PSHOME -notlike "$env:ProgramFiles\PowerShell\7*") {
+        return "unknown"
+    }
     $msiHit = Get-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
         Where-Object {
             ($_.DisplayName -like "PowerShell 7*" -or $_.DisplayName -like "Microsoft PowerShell*") -and
@@ -79,11 +90,7 @@ function Get-PowerShellInstallKind {
         return "msi"
     }
 
-    if ($PSHOME -like "$env:ProgramFiles\PowerShell\7*" -or $commandPath -like "$env:ProgramFiles\PowerShell\7*") {
-        return "program-files-unknown-installer"
-    }
-
-    return "unknown"
+    return "program-files-unknown-installer"
 }
 
 $pwshCommandPath = ""
@@ -117,7 +124,7 @@ $diagnostic = [ordered]@{
     }
     fileWriteTest = Test-FileWriteEncoding
     guidance = [ordered]@{
-        recommendedShell = "PowerShell 7.6.1+; prefer MSI for 7.6 and check official packaging for later releases"
+        recommendedShell = "Use the available PowerShell 7.6.1+ if the test passes. No separate installation needed for this test."
         msixPowerShell = "check path, profile, and remoting limitations before automation"
         windowsPowerShell51 = "legacy compatibility only"
         verifyNonAscii = "Use UTF-8 files, byte checks, structured parsers, browser rendering, or a known-good diff."

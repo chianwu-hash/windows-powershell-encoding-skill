@@ -8,21 +8,8 @@ The dangerous case is not merely ugly output. The dangerous case is using that m
 
 ## Runtime Dependency
 
-Use PowerShell 7.6.1 or newer for this skill's validation scripts and examples. For PowerShell 7.6, prefer the MSI installation when available. Invoke it as `pwsh`, preferably from `C:\Program Files\PowerShell\7\pwsh.exe`, not Windows PowerShell 5.1 (`powershell.exe`). Check packaging and path assumptions for later releases.
+Use the current pwsh if it meets the diagnostic script minimum of 7.6.1. Check the actual process path and the UTF-8 round trip before recommending changes. Bundled runtimes may live under WindowsApps. Verify external tool behavior separately, especially for legacy Big5 files. See [Microsoft installation options](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) if a new host is needed.
 
-PowerShell 7.6.1 reduces many default encoding pitfalls by using UTF-8-oriented defaults, but it does not make terminal rendering, external tools, legacy Big5 files, or copy/paste workflows automatically safe. Keep the guardrails below even when using `pwsh`.
-
-Recommend PowerShell 7.6 MSI to users who will process Chinese/CJK files or run AI-generated PowerShell on Windows with 7.6. Windows PowerShell 5.1 should be treated as a legacy compatibility target. For later releases, check the officially available package and test MSIX path, profile, and remoting limitations before automation.
-
-Preferred MSI install command:
-
-```powershell
-winget install --id Microsoft.PowerShell --source winget --installer-type wix
-```
-
-Plain `winget install --id Microsoft.PowerShell --source winget` can install MSIX on current Windows releases. Specify `--installer-type wix` when the goal is the MSI route.
-
-Microsoft states that PowerShell 7.7 will not have an MSI package. Check the official installation documentation for the target version before giving upgrade instructions; do not assume the 7.6 MSI command will continue to work.
 
 ## Environment Split
 
@@ -42,7 +29,7 @@ $OutputEncoding
 Use the result this way:
 
 - PowerShell 7.6 MSI: recommended on 7.6. It normally lives under `C:\Program Files\PowerShell\7`. Default file writes and PowerShell redirection are generally UTF-8-oriented, but native-command boundaries, terminal rendering, old Big5 data, and copy/paste are still risk areas.
-- PowerShell 7.6 MSIX / Store: UTF-8 behavior is still PowerShell 7, but the packaged-app environment can affect paths, profiles, all-users settings, remoting, and automation assumptions. Treat `$PSHOME` or command paths under `WindowsApps` as an MSIX signal; check official packaging for later releases.
+- PowerShell 7.6 MSIX / Store: the packaged-app environment can affect paths, profiles, all-users settings and remoting. Applications can bundle their own runtime under WindowsApps, so inspect the running host before inferring the installation method.
 - Windows PowerShell 5.1: high risk. Default `Set-Content` can use the system ANSI code page, `Out-File` and redirection can write UTF-16LE, and `$OutputEncoding` may affect native-command communication differently from file cmdlets.
 - Git Bash: often UTF-8-friendly, but calling Windows-native tools can cross back into Windows code page behavior.
 - WSL: usually the cleanest UTF-8 environment, but invoking Windows executables or moving text across the WSL/Windows boundary reintroduces Windows encoding risk.

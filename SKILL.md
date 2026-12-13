@@ -9,26 +9,11 @@ Use this skill as a guardrail whenever Windows, PowerShell, Codex tool execution
 
 ## Requirements
 
-- Use PowerShell 7.6.1 or newer for validation scripts and examples.
-- For PowerShell 7.6 on Windows AI/CJK workflows, prefer the MSI installation when available: `winget install --id Microsoft.PowerShell --source winget --installer-type wix`, or the official `.msi` installer.
-- Invoke it as `pwsh`, preferably from `C:\Program Files\PowerShell\7\pwsh.exe` for a 7.6 MSI installation, not Windows PowerShell 5.1 (`powershell.exe`). Check the package path when using a later release.
-- Recommend the PowerShell 7.6 MSI for users who will run AI-generated PowerShell commands or process Chinese/CJK files on Windows. For later releases, use an officially supported package and check its automation limitations.
-- Treat Microsoft Store / MSIX PowerShell as a casual or policy-constrained option for 7.6; when it is the available package for a later release, check its path, profile, and remoting limitations before automation.
-- Treat Windows PowerShell 5.1 as a legacy compatibility target only, not the normal runtime for Chinese/CJK AI workflows.
+First verify the existing host with a disposable file. If a UTF-8 round trip succeeds, the teacher can continue without a separate installation. Do not replace a working bundled runtime. The diagnostic scripts require pwsh 7.6.1 or newer. This minimum applies to these scripts, not to reading a lesson.
 
-PowerShell 7.6.1 reduces many default encoding pitfalls by using UTF-8-oriented defaults, but it does not make terminal rendering, external tools, legacy Big5 files, or copy/paste workflows automatically safe.
+Check psHome for the running host. pwshCommandPath can point to another installation. The diagnostic identifies CodexPrimaryRuntime as codex-bundled. Check fileWriteTest.utf8RoundTripPassed as well as the actual external tool boundary. An older Big5 file, a native command, or a clipboard transfer still needs independent verification.
 
-Plain `winget install --id Microsoft.PowerShell --source winget` installs MSIX by default for PowerShell 7.6. Use `--installer-type wix` only for a release that still provides MSI. Microsoft states that PowerShell 7.7 will not provide MSI; check the current official installation options before recommending an upgrade.
-
-## Runtime Split
-
-Before diagnosing or writing localized text, identify the environment:
-
-- PowerShell 7.6 MSI: recommended Windows-native route for AI/CJK work on 7.6. It normally lives under `C:\Program Files\PowerShell\7` and has fewer app-container surprises.
-- PowerShell 7.6 MSIX / Store: UTF-8 behavior is still PowerShell 7, but the packaged-app environment can affect paths, profiles, all-users settings, remoting, and automation assumptions. For later releases, check which packages are offered and test these limits.
-- Windows PowerShell 5.1: legacy route. Default `Set-Content`, `Out-File`, redirection, and native-command boundaries can use different encodings. Avoid it for normal Chinese/CJK file workflows.
-- Git Bash: often UTF-8-friendly, but Windows-native tools launched through it can still cross back into Windows code page behavior.
-- WSL: usually the cleanest UTF-8 route, but crossing into Windows paths or Windows executables reintroduces Windows encoding boundaries.
+For installation options consult [Microsoft](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows). Windows PowerShell 5.1 is a legacy compatibility target.
 
 ## Core Rules
 

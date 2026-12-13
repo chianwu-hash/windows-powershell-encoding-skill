@@ -2,33 +2,13 @@
 
 A Codex skill for avoiding Unicode, UTF-8, and mojibake failures when Windows, PowerShell, terminal rendering, and Chinese/CJK text overlap.
 
-## Requirements
+## 先測試目前的環境
 
-- PowerShell 7.6.1 or newer for validation scripts and examples.
-- For PowerShell 7.6 on Windows AI/CJK workflows, install the MSI when available. Prefer:
+這是給 AI 助手的操作守則和診斷腳本。先在專案中用新建的測試檔寫入、再讀回一行繁體中文，核對字元和 UTF-8 位元組。通過就能繼續備課，不必另裝技能或更換 PowerShell。不要拿原本的教學筆記當測試檔。
 
-```powershell
-winget install --id Microsoft.PowerShell --source winget --installer-type wix
-```
+遇到中文亂碼、舊版 Big5 檔或跨程式傳送文字時，再使用這份守則。從本專案執行下方診斷，查看 fileWriteTest.utf8RoundTripPassed。它只檢查本次 PowerShell 的檔案寫入，不代表其他工具或所有舊檔都正確。測試檔位置見 tempRoot。
 
-- Invoke PowerShell as `pwsh`, preferably from `C:\Program Files\PowerShell\7\pwsh.exe` for the 7.6 MSI installation, not Windows PowerShell 5.1 (`powershell.exe`).
-- For PowerShell 7.6, treat Microsoft Store / MSIX PowerShell as a casual or policy-constrained option. Check its path, profile, and remoting limitations before using it for automation, especially on later releases without MSI.
-- Treat Windows PowerShell 5.1 as a legacy compatibility target, not the recommended runtime for CJK/Chinese AI workflows.
-
-PowerShell 7.6.1 reduces many default encoding pitfalls by using UTF-8-oriented defaults, but it does not make terminal rendering, external tools, legacy Big5 files, or copy/paste workflows automatically safe. This skill remains a workflow guardrail for those remaining risks.
-
-Microsoft states that PowerShell 7.7 will not provide an MSI package. Check the official installation options for the version being installed before recommending an upgrade. The ASCII-only PowerShell source check in this repository is a conservative portability policy, not a PowerShell 7 requirement.
-
-## Runtime Guidance
-
-Use this order when choosing an execution environment:
-
-1. Prefer PowerShell 7.6 MSI (`pwsh`) for Windows-native AI/CJK work on 7.6.
-2. For later releases, check the official package options; when using MSIX / Store PowerShell, confirm path/profile/remoting assumptions.
-3. Use Windows PowerShell 5.1 only when compatibility requires it, and avoid relying on its default file encodings.
-4. Use WSL or Git Bash when the workflow already fits those environments, but still check boundaries where Windows-native tools are called.
-
-The goal is version-aware safety: first identify the shell and encoding boundary, then choose the matching read/write pattern, then verify the result outside terminal rendering.
+診斷腳本需要 PowerShell 7.6.1 以上，可直接使用符合條件的內附版本。psHome 是執行中的主機，pwshCommandPath 是搜尋路徑解析的位置，兩者可能不同。codex-bundled 代表辨識到 Codex 內附路徑，不應只因 WindowsApps 目錄就推論安裝方式。若真的需要安裝，請查閱 [Microsoft 安裝說明](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows)。
 
 ## Validation
 

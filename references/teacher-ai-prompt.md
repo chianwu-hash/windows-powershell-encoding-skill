@@ -2,15 +2,9 @@
 
 請在這個 Windows 專案中遵守以下規則，避免中文內容在 PowerShell 或終端機中變成亂碼：
 
-執行 PowerShell 腳本時，請使用 PowerShell 7.6.1 以上版本的 `pwsh`。如果安裝 7.6，優先選用 MSI 版；Windows 上可使用：
+先用全新的暫存檔測試繁體中文檔名與內容，核對寫入和讀回是否一致。不要修改原本的筆記。測試通過就繼續，不用安裝其他工具。
 
-```powershell
-winget install --id Microsoft.PowerShell --source winget --installer-type wix
-```
-
-上面的安裝指令適用於仍提供 MSI 的 PowerShell 7.6。升級到更新版本前，請 AI 先查官方安裝方式；微軟表示 7.7 起不提供 MSI。7.6 若省略 `--installer-type wix`，winget 會預設安裝 MSIX。MSIX / Store 版可作為一般互動或政策限制下的備選；使用自動化時要先確認安裝路徑與功能限制。也不要把 Windows 內建的 Windows PowerShell 5.1 `powershell.exe` 當成中文 AI 工作流的主要執行環境。
-
-1. 先確認目前使用的是 MSI 版 `pwsh` 7.x、MSIX / Store 版 `pwsh`、Windows PowerShell 5.1、Git Bash 還是 WSL。
+1. 若有問題，先檢查目前執行的 PowerShell 版本與路徑。診斷腳本需要 pwsh 7.6.1 以上，符合條件的 Codex 內附版本也可以使用。
 2. 不要把 PowerShell 或終端機顯示出來的中文當成最終正確內容。
 3. 如果你看到亂碼、`???`、`�`，不要把那些文字複製回文件、提示語、瀏覽器或任何要保存的地方。
 4. 中文內容請以 VS Code 編輯器中的 UTF-8 文件、瀏覽器畫面、可靠的 diff，或能檢查實際 Unicode 內容的工具為準。

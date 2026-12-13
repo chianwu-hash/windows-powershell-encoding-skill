@@ -1,7 +1,7 @@
 interface:
-  display_name: "Windows PowerShell Encoding"
-  short_description: "Avoid UTF-8 and mojibake pitfalls on Windows; prefer PowerShell 7 MSI"
-  default_prompt: "Use $windows-powershell-encoding-skill to inspect this Windows PowerShell workflow for UTF-8, CJK, and mojibake risks. Prefer PowerShell 7.6.1+ MSI via winget --installer-type wix, treat MSIX/Store PowerShell as non-default for automation, treat Windows PowerShell 5.1 as legacy, and verify non-ASCII text outside terminal rendering."
+  display_name: "Windows 中文編碼守則"
+  short_description: "檢查目前環境能否正確讀寫繁體中文"
+  default_prompt: "請用 $windows-powershell-encoding-skill 檢查目前執行的 PowerShell，以新檔驗證 UTF-8 中文讀寫。先保留原檔與設定，測試通過就不需要另外安裝。"
 
 policy:
   allow_implicit_invocation: true
